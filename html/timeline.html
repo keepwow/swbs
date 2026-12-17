@@ -1,0 +1,387 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Timeline - Starting with Banksia Stamps</title>
+  <style>
+    :root { --bg:#f7f8fa; --panel:#fff; --text:#1f2937; --muted:#5b6472; --border:#d7dce3; --line:#7a8aa0; }
+    html,body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;}
+    .wrap{max-width:1200px;margin:0 auto;padding:20px;}
+    h1{margin:0 0 6px;font-size:24px;} p.lead{margin:0 0 16px;color:var(--muted);}
+    .controls{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 16px;}
+    .controls button{border:1px solid var(--border);background:#fff;color:var(--text);padding:6px 10px;border-radius:6px;cursor:pointer;font-size:12px;}
+    .controls button.active{background:#2f5d8a;color:#fff;border-color:#2f5d8a;}
+    .timeline{position:relative;padding:10px 0 20px;}
+    .timeline:before{content:"";position:absolute;left:120px;top:0;bottom:0;width:3px;background:#c8d3df;border-radius:2px;}
+    .year-block{position:relative;margin:0 0 14px;min-height:28px;}
+    .year{position:absolute;left:0;top:0;width:100px;text-align:right;font-weight:700;color:#334155;padding-top:6px;}
+    .dot{position:absolute;left:113px;top:10px;width:17px;height:17px;border-radius:50%;background:#fff;border:3px solid #6b86a3;box-sizing:border-box;z-index:2;}
+    .card{margin-left:150px;background:var(--panel);border:1px solid var(--border);border-radius:8px;padding:10px 12px;box-shadow:0 1px 2px rgba(0,0,0,.03);}
+    .card h3{margin:0 0 4px;font-size:14px;}
+    .meta{font-size:12px;color:var(--muted);margin-bottom:4px;}
+    .card p{margin:0;color:#334155;}
+    .tag{display:inline-block;font-size:11px;padding:1px 7px;border-radius:999px;margin-left:6px;vertical-align:middle;border:1px solid transparent;}
+    .t-voyage{background:#e8f1fb;color:#28507a;border-color:#c9daee;}
+    .t-botany{background:#eaf6ea;color:#2f6a3a;border-color:#cde3cd;}
+    .t-publication{background:#fff6e5;color:#8a5a00;border-color:#ecd9a8;}
+    .t-people{background:#f7eef5;color:#7a3f66;border-color:#ead4e3;}
+    .t-kew{background:#f3f4f6;color:#4b5563;border-color:#d8dde3;}
+    .t-stamp{background:#fdeceb;color:#a63a2b;border-color:#f2c9c3;font-weight:600;}
+    .stamp-related .card{border-left:5px solid #c04a2f;background:linear-gradient(180deg,#fffaf9 0%,#ffffff 100%);}
+    .stamp-related .dot{border-color:#c04a2f;background:#fff5f3;}
+    .stamp-related .year{color:#a63a2b;}
+    .hidden{display:none;}
+    .foot{margin-top:18px;color:var(--muted);font-size:12px;}
+    @media (max-width:800px){
+      .timeline:before{left:18px;} .year{position:relative;left:34px;width:auto;text-align:left;padding:0 0 6px;}
+      .dot{left:10px;top:28px;} .card{margin-left:34px;}
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Timeline of Events</h1>
+    <p class="lead"><em>Starting with Banksia Stamps</em> / 《从班克木说起》. Dates and events are extracted from the book text and red review footnotes.</p>
+    <div class="controls" id="controls">
+      <button data-filter="all" class="active">All</button>
+      <button data-filter="stamp">Stamp-related</button>
+      <button data-filter="voyage">Voyages</button>
+      <button data-filter="botany">Botany/collection</button>
+      <button data-filter="publication">Publications/naming</button>
+      <button data-filter="people">People/places</button>
+      <button data-filter="kew">Kew/institutions</button>
+    </div>
+
+    <div class="timeline" id="timeline">
+      <div class="year-block" data-cat="publication botany">
+        <div class="year">1753</div><div class="dot"></div>
+        <div class="card"><h3>Linnaeus publishes <em>Species Plantarum</em> <span class="tag t-publication">publication</span></h3>
+          <div class="meta">Sweden</div>
+          <p>Carl Linnaeus systematically uses and promotes binomial nomenclature; <em>Linnaea borealis</em> appears in this work.</p>
+        </div>
+      </div>
+
+      <div class="year-block" data-cat="kew">
+        <div class="year">1759</div><div class="dot"></div>
+        <div class="card"><h3>Royal garden established <span class="tag t-kew">Kew</span></h3>
+          <div class="meta">Kew, London</div>
+          <p>A royal garden is established at Kew (later the Royal Botanic Gardens, Kew).</p>
+        </div>
+      </div>
+
+      <div class="year-block stamp-related" data-cat="voyage stamp">
+        <div class="year">1768-08</div><div class="dot"></div>
+        <div class="card"><h3>Cook's first voyage departs <span class="tag t-stamp">stamp-related</span><span class="tag t-voyage">voyage</span></h3>
+          <div class="meta">Plymouth, England; HMS <em>Endeavour</em></div>
+          <p>James Cook departs on his first voyage; Banks and Parkinson take part. Public task includes observing the 1769 transit of Venus at Tahiti. <strong>Stamp connection:</strong> bird and plant images used on stamps come from Parkinson's voyage artwork.</p>
+        </div>
+      </div>
+
+      <div class="year-block" data-cat="voyage botany people">
+        <div class="year">1769</div><div class="dot"></div>
+        <div class="card"><h3>Transit of Venus observed; New Zealand flax observed <span class="tag t-voyage">voyage</span><span class="tag t-botany">botany</span></h3>
+          <div class="meta">Tahiti / New Zealand</div>
+          <p>The transit of Venus is observed (public mission). In New Zealand, Banks records flax (<em>Phormium</em>) use by Maori; Parkinson draws a Maori chief wearing a flax cloak.</p>
+        </div>
+      </div>
+
+      <div class="year-block stamp-related" data-cat="voyage botany people stamp">
+        <div class="year">1770-04/05</div><div class="dot"></div>
+        <div class="card"><h3>Botany Bay and <em>Banksia serrata</em> <span class="tag t-stamp">stamp-related</span><span class="tag t-voyage">voyage</span><span class="tag t-botany">botany</span></h3>
+          <div class="meta">East coast of Australia; Botany Bay</div>
+          <p>Endeavour reaches the Australian east coast (29 Apr 1770). Cook names Botany Bay (journal entry 6 May 1770). Banks and Solander collect specimens; Parkinson draws <em>Banksia serrata</em>. <strong>Stamp connection:</strong> the Banksia stamp features Parkinson's drawing of <em>Banksia serrata</em>; Banks appears on the associated stamp.</p>
+        </div>
+      </div>
+
+      <div class="year-block" data-cat="people">
+        <div class="year">1771</div><div class="dot"></div>
+        <div class="card"><h3>First voyage returns; Parkinson dies <span class="tag t-people">people</span></h3>
+          <div class="meta">Return voyage / UK</div>
+          <p>Endeavour returns via St Helena (Banks and Solander note edible wild plants there). Parkinson dies in 1771. Banks brings Australian plant materials/specimens back to Britain.</p>
+        </div>
+      </div>
+
+      <div class="year-block stamp-related" data-cat="voyage stamp">
+        <div class="year">1772</div><div class="dot"></div>
+        <div class="card"><h3>Cook's second voyage departs <span class="tag t-stamp">stamp-related</span><span class="tag t-voyage">voyage</span></h3>
+          <div class="meta">Britain; HMS <em>Resolution</em> and HMS <em>Adventure</em></div>
+          <p>Cook begins the second voyage to search for a southern continent. Johann Reinhold Forster and Georg Forster sail as naturalists; William Hodges is the official artist. <strong>Stamp connection:</strong> the ship and bay on the stamps come from Hodges's artwork.</p>
+        </div>
+      </div>
+
+      <div class="year-block" data-cat="botany kew">
+        <div class="year">1772</div><div class="dot"></div>
+        <div class="card"><h3>Masson sent to the Cape <span class="tag t-botany">botany</span><span class="tag t-kew">Kew</span></h3>
+          <div class="meta">London to Cape of Good Hope</div>
+          <p>On Banks's advice, George III sends Francis Masson to the Cape to collect living plants. Masson sails on HMS <em>Resolution</em>.</p>
+        </div>
+      </div>
+
+      <div class="year-block" data-cat="botany">
+        <div class="year">1773</div><div class="dot"></div>
+        <div class="card"><h3>Masson collects a giant cycad at the Cape <span class="tag t-botany">botany</span></h3>
+          <div class="meta">Eastern Cape, South Africa</div>
+          <p>Masson collects a large cycad later known as <em>Encephalartos altensteinii</em> and ships it toward Britain via Cape Town.</p>
+        </div>
+      </div>
+
+      <div class="year-block" data-cat="voyage people">
+        <div class="year">1774-10-10</div><div class="dot"></div>
+        <div class="card"><h3>Norfolk Island named <span class="tag t-voyage">voyage</span><span class="tag t-people">place</span></h3>
+          <div class="meta">Norfolk Island</div>
+          <p>Cook reaches and names Norfolk Island during the second voyage, noting flax and tall pines (later Norfolk Island pine).</p>
+        </div>
+      </div>
+
+      <div class="year-block" data-cat="voyage botany people">
+        <div class="year">1775-01</div><div class="dot"></div>
+        <div class="card"><h3>South Georgia reached <span class="tag t-voyage">voyage</span><span class="tag t-botany">botany</span></h3>
+          <div class="meta">South Georgia</div>
+          <p>Cook names the island for George III. Georg Forster records tussock grass and draws wildlife/scenery, including king penguins.</p>
+        </div>
+      </div>
+
+      <div class="year-block" data-cat="kew botany">
+        <div class="year">1775</div><div class="dot"></div>
+        <div class="card"><h3>Masson's cycad reaches Kew <span class="tag t-kew">Kew</span><span class="tag t-botany">botany</span></h3>
+          <div class="meta">Kew</div>
+          <p>The Eastern Cape cycad collected by Masson arrives at Kew; it survives as one of the world's oldest potted plants.</p>
+        </div>
+      </div>
+
+      <div class="year-block" data-cat="publication botany">
+        <div class="year">c. 1776</div><div class="dot"></div>
+        <div class="card"><h3>New Zealand flax named <span class="tag t-publication">publication</span></h3>
+          <div class="meta">Europe</div>
+          <p>Johann R. Forster and Georg Forster publish <em>Phormium tenax</em>.</p>
+        </div>
+      </div>
+
+      <div class="year-block" data-cat="voyage">
+        <div class="year">1776-07-12</div><div class="dot"></div>
+        <div class="card"><h3>Cook's third voyage departs <span class="tag t-voyage">voyage</span></h3>
+          <div class="meta">Plymouth; HMS <em>Resolution</em> and HMS <em>Discovery</em></div>
+          <p>Cook departs to seek a northern passage between the Pacific and Atlantic. Anderson serves as surgeon/naturalist; David Nelson collects plants for Banks.</p>
+        </div>
+      </div>
+
+      <div class="year-block" data-cat="voyage botany">
+        <div class="year">1776-12</div><div class="dot"></div>
+        <div class="card"><h3>Kerguelen visited (Cook's 3rd voyage) <span class="tag t-voyage">voyage</span><span class="tag t-botany">botany</span></h3>
+          <div class="meta">Kerguelen Islands; Christmas Harbour</div>
+          <p>Cook reaches Kerguelen around Christmas. Anderson records a cabbage-like plant later associated with <em>Pringlea antiscorbutica</em>.</p>
+        </div>
+      </div>
+
+      <div class="year-block" data-cat="people voyage">
+        <div class="year">1778-08-03</div><div class="dot"></div>
+        <div class="card"><h3>William Anderson dies at sea <span class="tag t-people">people</span></h3>
+          <div class="meta">At sea (Cook's 3rd voyage)</div>
+          <p>Anderson dies of tuberculosis during the third voyage.</p>
+        </div>
+      </div>
+
+      <div class="year-block" data-cat="people voyage">
+        <div class="year">1779-02-14</div><div class="dot"></div>
+        <div class="card"><h3>Cook killed in Hawaii <span class="tag t-people">people</span><span class="tag t-voyage">voyage</span></h3>
+          <div class="meta">Hawaii</div>
+          <p>After the expedition's return to Hawaii in January 1779, Cook is killed in a conflict with local residents.</p>
+        </div>
+      </div>
+
+      <div class="year-block" data-cat="people">
+        <div class="year">1781</div><div class="dot"></div>
+        <div class="card"><h3>Linnaeus filius visits Banks in London <span class="tag t-people">people</span></h3>
+          <div class="meta">London</div>
+          <p>The younger Linnaeus visits Banks and studies specimens brought back from Cook's voyages.</p>
+        </div>
+      </div>
+
+      <div class="year-block" data-cat="publication botany">
+        <div class="year">1782</div><div class="dot"></div>
+        <div class="card"><h3><em>Banksia</em> published <span class="tag t-publication">publication</span></h3>
+          <div class="meta">Supplementum Plantarum</div>
+          <p>Linnaeus filius publishes the genus <em>Banksia</em> and early species including <em>Banksia serrata</em>.</p>
+        </div>
+      </div>
+
+      <div class="year-block" data-cat="people">
+        <div class="year">1788</div><div class="dot"></div>
+        <div class="card"><h3>British settlement on Norfolk Island <span class="tag t-people">place</span></h3>
+          <div class="meta">Norfolk Island</div>
+          <p>A British settlement is established on Norfolk Island.</p>
+        </div>
+      </div>
+
+      <div class="year-block" data-cat="people voyage">
+        <div class="year">1790-03</div><div class="dot"></div>
+        <div class="card"><h3>HMS Sirius wrecked at Norfolk Island <span class="tag t-voyage">voyage</span><span class="tag t-people">people</span></h3>
+          <div class="meta">Norfolk Island</div>
+          <p>HMS <em>Sirius</em> is wrecked while bringing supplies; people including George Raper are stranded on the island.</p>
+        </div>
+      </div>
+
+      <div class="year-block" data-cat="botany people">
+        <div class="year">1791-02</div><div class="dot"></div>
+        <div class="card"><h3>Raper leaves Norfolk Island <span class="tag t-people">people</span></h3>
+          <div class="meta">Norfolk Island to Sydney</div>
+          <p>After making natural-history paintings, Raper returns to Sydney.</p>
+        </div>
+      </div>
+
+      <div class="year-block stamp-related" data-cat="botany people stamp">
+        <div class="year">1791-1793</div><div class="dot"></div>
+        <div class="card"><h3>Paterson and Doody on Norfolk Island <span class="tag t-stamp">stamp-related</span><span class="tag t-botany">botany</span><span class="tag t-people">people</span></h3>
+          <div class="meta">Norfolk Island</div>
+          <p>William Paterson collects specimens and arranges plant drawings by John Doody; materials are sent to Banks in Britain. <strong>Stamp connection:</strong> the Norfolk Island "early plant paintings" stamp theme is linked to this period; Doody painted Norfolk Island plants including <em>Lagunaria patersonia</em>.</p>
+        </div>
+      </div>
+
+      <div class="year-block stamp-related" data-cat="publication botany stamp">
+        <div class="year">1803</div><div class="dot"></div>
+        <div class="card"><h3>Norfolk Island hibiscus named by Andrews <span class="tag t-stamp">stamp-related</span><span class="tag t-publication">publication</span></h3>
+          <div class="meta">Britain</div>
+          <p>Henry Andrews publishes <em>Hibiscus patersonius</em> (later <em>Lagunaria patersonia</em>), honoring Paterson. <strong>Stamp connection:</strong> Norfolk Island hibiscus (<em>Lagunaria patersonia</em>) is one of the plants shown in the Norfolk Island early plant paintings stamp set.</p>
+        </div>
+      </div>
+
+      <div class="year-block" data-cat="voyage botany">
+        <div class="year">1801-1803</div><div class="dot"></div>
+        <div class="card"><h3>Flinders' Investigator voyage <span class="tag t-voyage">voyage</span><span class="tag t-botany">botany</span></h3>
+          <div class="meta">HMS <em>Investigator</em>; Australia</div>
+          <p>Matthew Flinders charts Australian coasts. Robert Brown and Ferdinand Bauer collect and illustrate Australian plants.</p>
+        </div>
+      </div>
+
+      <div class="year-block" data-cat="publication botany">
+        <div class="year">1810</div><div class="dot"></div>
+        <div class="card"><h3>Brown publishes <em>Prodromus</em> <span class="tag t-publication">publication</span></h3>
+          <div class="meta">London</div>
+          <p>Robert Brown publishes <em>Prodromus Florae Novae Hollandiae</em>, including many Australian plants and Banksia species.</p>
+        </div>
+      </div>
+
+      <div class="year-block" data-cat="kew people">
+        <div class="year">1819-1820</div><div class="dot"></div>
+        <div class="card"><h3>Banks's last Kew visit; Banks dies <span class="tag t-kew">Kew</span><span class="tag t-people">people</span></h3>
+          <div class="meta">Kew / London</div>
+          <p>The old Kew cycad produces a cone in 1819 and Banks visits to see it; he dies in 1820. His collections/library are left to Brown.</p>
+        </div>
+      </div>
+
+      <div class="year-block" data-cat="publication botany">
+        <div class="year">1827-1828</div><div class="dot"></div>
+        <div class="card"><h3>Brown observes Brownian motion <span class="tag t-publication">publication</span></h3>
+          <div class="meta">Britain</div>
+          <p>Brown observes erratic motion of pollen particles in water (1827) and publishes the observation (1828).</p>
+        </div>
+      </div>
+
+      <div class="year-block" data-cat="publication botany">
+        <div class="year">1830</div><div class="dot"></div>
+        <div class="card"><h3>Brown's <em>Supplementum</em> <span class="tag t-publication">publication</span></h3>
+          <div class="meta">London</div>
+          <p>Brown publishes <em>Supplementum Primum Prodromi Florae Novae Hollandiae</em>, adding more Banksia species including <em>B. baxteri</em> and <em>B. brownii</em>.</p>
+        </div>
+      </div>
+
+      <div class="year-block" data-cat="publication botany">
+        <div class="year">1832</div><div class="dot"></div>
+        <div class="card"><h3><em>Pterostylis banksii</em> published <span class="tag t-publication">publication</span></h3>
+          <div class="meta">Curtis's Botanical Magazine</div>
+          <p>Allan Cunningham publishes <em>Pterostylis banksii</em> (name suggested by Brown), commemorating Banks.</p>
+        </div>
+      </div>
+
+      <div class="year-block" data-cat="voyage botany">
+        <div class="year">1839-1843</div><div class="dot"></div>
+        <div class="card"><h3>Ross expedition (Erebus & Terror) <span class="tag t-voyage">voyage</span><span class="tag t-botany">botany</span></h3>
+          <div class="meta">Antarctic/Southern Ocean; HMS <em>Erebus</em> & <em>Terror</em></div>
+          <p>James Clark Ross leads the expedition; Joseph D. Hooker serves as assistant surgeon/naturalist. Visits include St Helena, Cape, Kerguelen, Hobart, New Zealand and Antarctica.</p>
+        </div>
+      </div>
+
+      <div class="year-block" data-cat="kew">
+        <div class="year">1840-1841</div><div class="dot"></div>
+        <div class="card"><h3>Kew transferred; W. J. Hooker becomes director <span class="tag t-kew">Kew</span></h3>
+          <div class="meta">Kew</div>
+          <p>Kew passes to state management (1840); William Jackson Hooker becomes director (appointed/takes office 1841).</p>
+        </div>
+      </div>
+
+      <div class="year-block" data-cat="publication botany">
+        <div class="year">1845</div><div class="dot"></div>
+        <div class="card"><h3><em>Pringlea antiscorbutica</em> published <span class="tag t-publication">publication</span></h3>
+          <div class="meta">Flora Antarctica</div>
+          <p>Joseph D. Hooker publishes <em>Pringlea</em> and <em>Pringlea antiscorbutica</em> (Kerguelen cabbage), based on earlier observations/specimens/names by Anderson and Brown.</p>
+        </div>
+      </div>
+
+      <div class="year-block" data-cat="publication botany">
+        <div class="year">1847-1851</div><div class="dot"></div>
+        <div class="card"><h3>J. D. Hooker in India/Himalaya <span class="tag t-botany">botany</span><span class="tag t-people">people</span></h3>
+          <div class="meta">India, Sikkim, eastern Nepal</div>
+          <p>Joseph D. Hooker collects and studies Himalayan plants, later publishing major flora works.</p>
+        </div>
+      </div>
+
+      <div class="year-block" data-cat="publication botany">
+        <div class="year">1853-1859</div><div class="dot"></div>
+        <div class="card"><h3>Hooker's Antarctic/New Zealand floras <span class="tag t-publication">publication</span></h3>
+          <div class="meta">London</div>
+          <p>Joseph D. Hooker publishes works of the Antarctic voyage era including <em>Flora Novae-Zelandiae</em> (and related <em>Flora Antarctica</em> volumes).</p>
+        </div>
+      </div>
+
+      <div class="year-block" data-cat="kew people">
+        <div class="year">1865</div><div class="dot"></div>
+        <div class="card"><h3>Joseph Hooker succeeds as Kew director <span class="tag t-kew">Kew</span></h3>
+          <div class="meta">Kew</div>
+          <p>After W. J. Hooker's death, Joseph Dalton Hooker becomes Kew's second director.</p>
+        </div>
+      </div>
+
+      <div class="year-block" data-cat="publication botany">
+        <div class="year">1868</div><div class="dot"></div>
+        <div class="card"><h3><em>Pharnaceum acidum</em> published <span class="tag t-publication">publication</span></h3>
+          <div class="meta">St Helena / Icones Plantarum</div>
+          <p>Joseph D. Hooker publishes <em>Pharnaceum acidum</em>, an edible St Helena plant.</p>
+        </div>
+      </div>
+
+      <div class="year-block" data-cat="kew botany">
+        <div class="year">1876</div><div class="dot"></div>
+        <div class="card"><h3>Jodrell Laboratory established at Kew <span class="tag t-kew">Kew</span></h3>
+          <div class="meta">Kew</div>
+          <p>Under J. D. Hooker, Kew establishes the Jodrell Laboratory, expanding research beyond taxonomy into experimental plant science.</p>
+        </div>
+      </div>
+
+      <div class="year-block" data-cat="publication botany">
+        <div class="year">2014</div><div class="dot"></div>
+        <div class="card"><h3><em>Kewa acida</em> / Kewaceae <span class="tag t-publication">publication</span></h3>
+          <div class="meta">Phytotaxa</div>
+          <p><em>Pharnaceum acidum</em> is transferred to the new genus <em>Kewa</em> (named for Kew), creating family Kewaceae; the plant is noted as an edible, vitamin-C-rich St Helena species.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="foot">Tip: open this file in a browser. Use the filter buttons to focus on a category. "Stamp-related" highlights events whose subjects appear on the stamps discussed in the book (Parkinson's <em>Banksia serrata</em>/voyage art, Hodges's ship-and-bay art, Norfolk Island early plant paintings / <em>Lagunaria patersonia</em>). The PDF version is also generated as <code>build/timeline.pdf</code>.</div>
+  </div>
+
+  <script>
+    const buttons = document.querySelectorAll('#controls button');
+    const blocks = document.querySelectorAll('.year-block');
+    buttons.forEach(btn => btn.addEventListener('click', () => {
+      buttons.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const f = btn.dataset.filter;
+      blocks.forEach(block => {
+        const cats = (block.dataset.cat || '').split(/\s+/);
+        block.classList.toggle('hidden', !(f === 'all' || cats.includes(f)));
+      });
+    }));
+  </script>
+</body>
+</html>

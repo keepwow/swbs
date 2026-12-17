@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Character Network - Starting with Banksia Stamps</title>
+  <style>
+    :root {
+      --bg: #f7f8fa;
+      --panel: #ffffff;
+      --text: #1f2937;
+      --muted: #5b6472;
+      --border: #d7dce3;
+      --blue: #2f5d8a;
+      --red: #a23b3b;
+      --gray: #666666;
+    }
+    html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); font: 14px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+    .layout { display: grid; grid-template-columns: 320px 1fr; height: 100%; }
+    .sidebar { background: var(--panel); border-right: 1px solid var(--border); padding: 16px 16px 12px; overflow: auto; }
+    .main { position: relative; min-width: 0; }
+    #network { position: absolute; inset: 0; background: #fbfcfe; }
+    h1 { font-size: 18px; margin: 0 0 6px; line-height: 1.25; }
+    p { margin: 0 0 10px; color: var(--muted); }
+    h2 { font-size: 13px; margin: 14px 0 6px; text-transform: uppercase; letter-spacing: .04em; color: #374151; }
+    ul { margin: 0; padding-left: 18px; }
+    li { margin: 4px 0; }
+    .legend-row { display: flex; align-items: center; gap: 8px; margin: 6px 0; color: var(--muted); }
+    .swatch { width: 14px; height: 14px; border-radius: 3px; border: 1px solid #9aa3af; background: #fff; flex: 0 0 auto; }
+    .line { width: 24px; height: 0; border-top: 2px solid var(--blue); flex: 0 0 auto; }
+    .line.red { border-top: 2px dashed var(--red); }
+    .line.gray { border-top: 2px dotted var(--gray); }
+    .hint { font-size: 12px; color: var(--muted); background: #f3f5f8; border: 1px solid var(--border); border-radius: 6px; padding: 8px 10px; }
+    .small { font-size: 12px; color: var(--muted); }
+    .footer { margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--border); font-size: 12px; color: var(--muted); }
+    @media (max-width: 900px) {
+      .layout { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
+      .sidebar { border-right: 0; border-bottom: 1px solid var(--border); max-height: 38vh; }
+      .main { min-height: 62vh; }
+    }
+  </style>
+  <script src="https://unpkg.com/vis-network/standalone/umd/vis-network.min.js"></script>
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <h1>Character Network</h1>
+      <p><em>Starting with Banksia Stamps</em> / 《从班克木说起》 (relationship map, English view)</p>
+      <div class="hint">Drag nodes to untangle overlaps. Scroll to zoom. Drag the background to pan. Click a node to highlight its connections.</div>
+
+      <h2>Edge types</h2>
+      <div class="legend-row"><span class="line"></span><span>Direct relationship (commanded, sailed with, recommended, collected, published, bequeathed, etc.)</span></div>
+      <div class="legend-row"><span class="line red"></span><span>Naming / commemoration</span></div>
+      <div class="legend-row"><span class="line gray"></span><span>Peer / family / same place or context</span></div>
+
+      <h2>Groups</h2>
+      <div class="legend-row"><span class="swatch" style="background:#fff9c4"></span><span>Core figures</span></div>
+      <div class="legend-row"><span class="swatch" style="background:#dcebfa"></span><span>Cook voyages</span></div>
+      <div class="legend-row"><span class="swatch" style="background:#e8f5e9"></span><span>Linnaeus circle</span></div>
+      <div class="legend-row"><span class="swatch" style="background:#fce4ec"></span><span>Norfolk Island / Sydney</span></div>
+      <div class="legend-row"><span class="swatch" style="background:#ede7f6"></span><span>Post-Cook voyages</span></div>
+      <div class="legend-row"><span class="swatch" style="background:#fff3e0"></span><span>Kew / later network</span></div>
+      <div class="legend-row"><span class="swatch" style="background:#f3f4f6"></span><span>Patrons / institutions</span></div>
+
+      <h2>Notes</h2>
+      <ul class="small">
+        <li>Based on named characters in the book text and red review footnotes.</li>
+        <li>Some secondary details are simplified for readability.</li>
+        <li>HMS ship names appear as context in labels where useful, not as people.</li>
+      </ul>
+      <div class="footer">Source: <code>src/sections/*.tex</code> and review footnotes. Generated for local review.</div>
+    </aside>
+    <main class="main"><div id="network" aria-label="Character relationship graph" role="img"></div></main>
+  </div>
+
+  <script>
+    const groups = {
+      core:    { color: { background: '#fff9c4', border: '#b8aa4a' }, font: { color: '#1f2937' } },
+      voyage:  { color: { background: '#dcebfa', border: '#6a93c4' }, font: { color: '#1f2937' } },
+      lin:     { color: { background: '#e8f5e9', border: '#6aa86f' }, font: { color: '#1f2937' } },
+      norfolk: { color: { background: '#fce4ec', border: '#c97a90' }, font: { color: '#1f2937' } },
+      post:    { color: { background: '#ede7f6', border: '#8b77b5' }, font: { color: '#1f2937' } },
+      kew:     { color: { background: '#fff3e0', border: '#d1a06a' }, font: { color: '#1f2937' } },
+      patron:  { color: { background: '#f3f4f6', border: '#8a9099' }, font: { color: '#1f2937' } }
+    };
+
+    const nodes = new vis.DataSet([
+      // Core
+      { id: 'banks', label: 'Joseph Banks', group: 'core', title: 'Naturalist/botanist; Endeavour voyage; Royal Society president; Kew patronage.' },
+      { id: 'cook', label: 'James Cook', group: 'core', title: 'Royal Navy captain/navigator; commanded three Pacific voyages.' },
+      { id: 'brown', label: 'Robert Brown', group: 'core', title: 'Botanist on HMS Investigator; later leading botanist; inherited Banks collections.' },
+
+      // Patrons / institutions
+      { id: 'admiralty', label: 'British Admiralty', group: 'patron', shape: 'box' },
+      { id: 'george3', label: 'George III', group: 'patron' },
+      { id: 'charlotte', label: 'Queen Charlotte', group: 'patron' },
+      { id: 'kew', label: 'Royal Gardens, Kew', group: 'patron', shape: 'box' },
+      { id: 'royalsociety', label: 'Royal Society', group: 'patron', shape: 'box' },
+
+      // Cook 1st
+      { id: 'parkinson', label: 'Sydney Parkinson\n(artist)', group: 'voyage', title: 'Scottish natural history artist on Endeavour; drew Banksia serrata etc.' },
+      { id: 'solander', label: 'Daniel Solander\n(botanist)', group: 'voyage', title: 'Swedish botanist; Linnaeus pupil; collected with Banks on Endeavour.' },
+
+      // Cook 2nd
+      { id: 'hodges', label: 'William Hodges\n(voyage artist)', group: 'voyage' },
+      { id: 'jrf', label: 'Johann R. Forster\n(naturalist)', group: 'voyage' },
+      { id: 'gf', label: 'Georg Forster\n(assistant/artist)', group: 'voyage' },
+      { id: 'sparrman', label: 'Anders Sparrman\n(naturalist)', group: 'voyage', title: 'Linnaeus pupil; joined Resolution at Cape Town; collected with Forsters.' },
+      { id: 'masson', label: 'Francis Masson\n(Kew collector)', group: 'voyage', title: 'Kew plant collector; sailed to Cape on Resolution; introduced plants to Britain/Kew.' },
+
+      // Cook 3rd
+      { id: 'anderson', label: 'William Anderson\n(surgeon/naturalist)', group: 'voyage', title: 'On Resolution (3rd voyage); observed Kerguelen cabbage; died 1778.' },
+      { id: 'nelson', label: 'David Nelson\n(plant collector)', group: 'voyage', title: 'Collector arranged by Banks on HMS Discovery (3rd voyage).' },
+
+      // Linnaeus circle
+      { id: 'linnaeus', label: 'Carl Linnaeus', group: 'lin' },
+      { id: 'linnaeusf', label: 'Carl Linnaeus filius\n(younger Linnaeus)', group: 'lin', title: 'Published Banksia (1782) and early Banksia species.' },
+      { id: 'thunberg', label: 'Carl Thunberg', group: 'lin', title: 'Linnaeus pupil; met Masson in Cape; studied Ericas.' },
+
+      // Norfolk / Sydney
+      { id: 'paterson', label: 'William Paterson\n(officer/collector)', group: 'norfolk' },
+      { id: 'doody', label: 'John Doody\n(convict/artist)', group: 'norfolk', title: 'Painted Norfolk Island plant drawings sent to Banks.' },
+      { id: 'raper', label: 'George Raper\n(naval officer/artist)', group: 'norfolk', title: 'Stranded on Norfolk Island after Sirius wreck; painted plants including flax.' },
+
+      // Post-Cook
+      { id: 'flinders', label: 'Matthew Flinders\n(HMS Investigator)', group: 'post' },
+      { id: 'bauerf', label: 'Ferdinand Bauer\n(artist)', group: 'post' },
+      { id: 'franzbauer', label: 'Franz Bauer\n(artist)', group: 'post' },
+      { id: 'ross', label: 'James Clark Ross\n(Erebus & Terror)', group: 'post' },
+      { id: 'jhooker', label: 'Joseph D. Hooker\n(botanist; Kew director)', group: 'post', title: 'Assistant surgeon/naturalist on Erebus; later Kew director.' },
+
+      // Kew / later
+      { id: 'whooker', label: 'William J. Hooker\n(Kew director)', group: 'kew' },
+      { id: 'cunningham', label: 'Allan Cunningham\n(Kew collector)', group: 'kew' },
+      { id: 'baxter', label: 'William Baxter\n(plant collector)', group: 'kew' },
+      { id: 'andrews', label: 'Henry C. Andrews\n(artist/publisher)', group: 'kew' },
+      { id: 'pringle', label: 'Sir John Pringle\n(RS president)', group: 'kew' }
+    ]);
+
+    const edges = new vis.DataSet([
+      // Patronage / command
+      { from: 'admiralty', to: 'cook', label: 'instructions/command', arrows: 'to' },
+      { from: 'george3', to: 'banks', label: 'patronage/support', arrows: 'to' },
+      { from: 'george3', to: 'masson', label: 'sent to Cape', arrows: 'to' },
+      { from: 'charlotte', to: 'george3', label: 'queen consort', dashes: [2,4], color: { color: '#666666' } },
+      { from: 'banks', to: 'kew', label: 'managed collections/introductions', arrows: 'to' },
+      { from: 'banks', to: 'royalsociety', label: 'president (later)', arrows: 'to' },
+      { from: 'pringle', to: 'royalsociety', label: 'president (earlier)', arrows: 'to', dashes: [2,4], color: { color: '#666666' } },
+      { from: 'pringle', to: 'banks', label: 'successive RS presidents', dashes: [2,4], color: { color: '#666666' } },
+
+      // Cook 1st
+      { from: 'cook', to: 'banks', label: 'Endeavour voyage', arrows: 'to' },
+      { from: 'cook', to: 'solander', label: 'commanded (1st voyage)', arrows: 'to' },
+      { from: 'cook', to: 'parkinson', label: 'commanded (1st voyage)', arrows: 'to' },
+      { from: 'banks', to: 'solander', label: 'collected with', dashes: [2,4], color: { color: '#666666' } },
+      { from: 'banks', to: 'parkinson', label: 'voyage companion', dashes: [2,4], color: { color: '#666666' } },
+      { from: 'parkinson', to: 'banks', label: 'drew specimens for voyage work', arrows: 'to' },
+
+      // Cook 2nd
+      { from: 'cook', to: 'hodges', label: 'official artist (2nd)', arrows: 'to' },
+      { from: 'cook', to: 'jrf', label: 'naturalist (2nd voyage)', arrows: 'to' },
+      { from: 'jrf', to: 'gf', label: 'father/son; worked together', dashes: [2,4], color: { color: '#666666' } },
+      { from: 'cook', to: 'sparrman', label: 'joined at Cape Town', arrows: 'to' },
+      { from: 'sparrman', to: 'jrf', label: 'collected/worked with', dashes: [2,4], color: { color: '#666666' } },
+      { from: 'sparrman', to: 'gf', label: 'collected/worked with', dashes: [2,4], color: { color: '#666666' } },
+      { from: 'masson', to: 'cook', label: 'sailed on Resolution to Cape', arrows: 'to' },
+      { from: 'masson', to: 'kew', label: 'collector for Kew', arrows: 'to' },
+
+      // Cook 3rd
+      { from: 'cook', to: 'anderson', label: 'surgeon/naturalist (3rd)', arrows: 'to' },
+      { from: 'banks', to: 'nelson', label: 'arranged collector (Discovery)', arrows: 'to' },
+      { from: 'nelson', to: 'cook', label: '3rd voyage (Discovery)', dashes: [2,4], color: { color: '#666666' } },
+
+      // Linnaeus
+      { from: 'linnaeus', to: 'solander', label: 'teacher', arrows: 'to' },
+      { from: 'linnaeus', to: 'sparrman', label: 'teacher', arrows: 'to' },
+      { from: 'linnaeus', to: 'thunberg', label: 'teacher', arrows: 'to' },
+      { from: 'linnaeus', to: 'linnaeusf', label: 'father/son', dashes: [2,4], color: { color: '#666666' } },
+      { from: 'linnaeusf', to: 'banks', label: 'visited; studied specimens', arrows: 'to' },
+      { from: 'banks', to: 'linnaeusf', label: 'support/access to collections', arrows: 'to' },
+      { from: 'linnaeusf', to: 'banks', label: 'named Banksia for Banks', arrows: 'to', dashes: true, color: { color: '#a23b3b' }, font: { color: '#a23b3b', background: 'white' } },
+
+      // Cape / collectors
+      { from: 'thunberg', to: 'masson', label: 'met/collected in Cape', dashes: [2,4], color: { color: '#666666' } },
+      { from: 'sparrman', to: 'thunberg', label: 'same Linnaeus/Cape circle', dashes: [2,4], color: { color: '#666666' } },
+      { from: 'sparrman', to: 'masson', label: 'Cape overlap', dashes: [2,4], color: { color: '#666666' } },
+
+      // Norfolk / Sydney
+      { from: 'paterson', to: 'banks', label: 'sent specimens/drawings/letters', arrows: 'to' },
+      { from: 'paterson', to: 'doody', label: 'employed as servant', arrows: 'to' },
+      { from: 'doody', to: 'paterson', label: 'painted Norfolk Island plants', arrows: 'to' },
+      { from: 'raper', to: 'paterson', label: 'same Norfolk period/context', dashes: [2,4], color: { color: '#666666' } },
+      { from: 'andrews', to: 'paterson', label: 'named Hibiscus/Erica after Paterson', arrows: 'to', dashes: true, color: { color: '#a23b3b' }, font: { color: '#a23b3b', background: 'white' } },
+      { from: 'andrews', to: 'banks', label: 'named Erica banksia', arrows: 'to', dashes: true, color: { color: '#a23b3b' }, font: { color: '#a23b3b', background: 'white' } },
+      { from: 'andrews', to: 'franzbauer', label: 'named Erica bauera', arrows: 'to', dashes: true, color: { color: '#a23b3b' }, font: { color: '#a23b3b', background: 'white' } },
+      { from: 'franzbauer', to: 'bauerf', label: 'brothers (artists)', dashes: [2,4], color: { color: '#666666' } },
+
+      // Post-Cook voyages
+      { from: 'banks', to: 'brown', label: 'recommended for Investigator', arrows: 'to' },
+      { from: 'flinders', to: 'brown', label: 'Investigator voyage', arrows: 'to' },
+      { from: 'flinders', to: 'bauerf', label: 'Investigator voyage', arrows: 'to' },
+      { from: 'brown', to: 'bauerf', label: 'collaborated (specimens/naming)', dashes: [2,4], color: { color: '#666666' } },
+      { from: 'ross', to: 'jhooker', label: 'Erebus & Terror captain', arrows: 'to' },
+      { from: 'jhooker', to: 'banks', label: 'studied Banks/Solander/Forster materials', arrows: 'to' },
+      { from: 'banks', to: 'brown', label: 'bequeathed library/herbarium', arrows: 'to' },
+
+      // Kew / later
+      { from: 'whooker', to: 'kew', label: '1st director (1841)', arrows: 'to' },
+      { from: 'jhooker', to: 'kew', label: '2nd director (1865)', arrows: 'to' },
+      { from: 'whooker', to: 'jhooker', label: 'father/son', dashes: [2,4], color: { color: '#666666' } },
+      { from: 'banks', to: 'whooker', label: 'recommended Glasgow professorship', arrows: 'to' },
+      { from: 'cunningham', to: 'kew', label: 'Kew collector', arrows: 'to' },
+      { from: 'cunningham', to: 'brown', label: 'name suggested by Brown', dashes: [2,4], color: { color: '#666666' } },
+      { from: 'cunningham', to: 'banks', label: 'Pterostylis banksii (R.Br. ex A.Cunn.)', arrows: 'to', dashes: true, color: { color: '#a23b3b' }, font: { color: '#a23b3b', background: 'white' } },
+      { from: 'baxter', to: 'brown', label: 'Banksia baxteri / brownii material', arrows: 'to', dashes: true, color: { color: '#a23b3b' }, font: { color: '#a23b3b', background: 'white' } },
+      { from: 'brown', to: 'solander', label: 'named Banksia solandri after', arrows: 'to', dashes: true, color: { color: '#a23b3b' }, font: { color: '#a23b3b', background: 'white' } },
+      { from: 'brown', to: 'bauerf', label: 'named Banksia baueri after', arrows: 'to', dashes: true, color: { color: '#a23b3b' }, font: { color: '#a23b3b', background: 'white' } },
+      { from: 'brown', to: 'cunningham', label: 'named Banksia cunninghamii after', arrows: 'to', dashes: true, color: { color: '#a23b3b' }, font: { color: '#a23b3b', background: 'white' } },
+
+      // Pringlea / scurvy grass story
+      { from: 'anderson', to: 'pringle', label: 'Pringlea genus name honors Pringle', arrows: 'to', dashes: true, color: { color: '#a23b3b' }, font: { color: '#a23b3b', background: 'white' } },
+      { from: 'brown', to: 'anderson', label: 'suggested antiscorbutica / worked on specimens', arrows: 'to' },
+      { from: 'jhooker', to: 'anderson', label: 'published Pringlea antiscorbutica (with Anderson/Brown names)', arrows: 'to' }
+    ]);
+
+    const container = document.getElementById('network');
+    const data = { nodes, edges };
+    const options = {
+      groups,
+      nodes: {
+        shape: 'dot',
+        size: 14,
+        borderWidth: 1.5,
+        font: { face: 'Segoe UI, Roboto, Helvetica, Arial, sans-serif', size: 14, multi: true },
+        shadow: { enabled: true, size: 4, x: 1, y: 1, color: 'rgba(0,0,0,0.08)' }
+      },
+      edges: {
+        width: 1.2,
+        color: { color: '#5f7ea3', highlight: '#1f4f7a', hover: '#1f4f7a' },
+        arrows: { to: { enabled: false, scaleFactor: 0.7 } },
+        smooth: { type: 'dynamic', roundness: 0.35 },
+        font: { size: 11, color: '#475569', strokeWidth: 3, strokeColor: '#fbfcfe', align: 'middle' }
+      },
+      interaction: { hover: true, multiselect: true, navigationButtons: true, keyboard: true },
+      physics: {
+        solver: 'forceAtlas2Based',
+        forceAtlas2Based: { gravitationalConstant: -55, centralGravity: 0.008, springLength: 140, springConstant: 0.04, damping: 0.45 },
+        stabilization: { iterations: 250 }
+      },
+      layout: { improvedLayout: true }
+    };
+
+    const network = new vis.Network(container, data, options);
+
+    // Click to highlight neighborhood
+    network.on('click', function(params) {
+      const allNodes = nodes.get({ returnType: 'Object' });
+      const allEdges = edges.get({ returnType: 'Object' });
+      if (params.nodes.length === 0) {
+        for (const id in allNodes) { nodes.update({ id, opacity: 1, font: { color: '#1f2937' } }); }
+        for (const id in allEdges) { edges.update({ id, color: { color: edges.get(id).dashes && String(edges.get(id).color?.color).includes('a23b3b') ? '#a23b3b' : (edges.get(id).dashes ? '#666666' : '#5f7ea3') }, font: { color: edges.get(id).color?.color === '#a23b3b' ? '#a23b3b' : '#475569' } }); }
+        return;
+      }
+      const selected = params.nodes[0];
+      const connectedNodes = network.getConnectedNodes(selected);
+      const connectedEdges = network.getConnectedEdges(selected);
+      const nodeSet = new Set([selected, ...connectedNodes]);
+      const edgeSet = new Set(connectedEdges);
+      for (const id in allNodes) {
+        const on = nodeSet.has(id);
+        nodes.update({ id, opacity: on ? 1 : 0.18, font: { color: on ? '#1f2937' : '#9aa3af' } });
+      }
+      for (const id in allEdges) {
+        const on = edgeSet.has(id);
+        const base = String(edges.get(id).color?.color).includes('a23b3b') ? '#a23b3b' : (edges.get(id).dashes ? '#666666' : '#5f7ea3');
+        edges.update({ id, color: { color: on ? base : 'rgba(180,186,196,0.25)' }, font: { color: on ? (base === '#a23b3b' ? '#a23b3b' : '#475569') : 'rgba(180,186,196,0.1)' } });
+      }
+    });
+  </script>
+</body>
+</html>
